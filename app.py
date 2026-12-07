@@ -164,6 +164,7 @@ def health():
     return jsonify(status="ok", classes=list(model.names.values()))
 
 
+@app.route("/", methods=["POST"])
 @app.route("/analyze", methods=["POST", "OPTIONS"])
 def analyze():
     """Send photos as multipart/form-data fields named 'image'."""
@@ -207,6 +208,21 @@ def analyze():
             "annotated_image": "data:image/jpeg;base64," + annotated,
         })
     return jsonify(results=results)
+
+
+@app.errorhandler(404)
+def not_found(_):
+    return jsonify(error="Not found. Send photos with POST to /analyze."), 404
+
+
+@app.errorhandler(405)
+def bad_method(_):
+    return jsonify(error="Method not allowed. Send photos with POST to /analyze."), 405
+
+
+@app.errorhandler(500)
+def server_error(_):
+    return jsonify(error="Server error while analyzing the photo."), 500
 
 
 @app.errorhandler(413)
