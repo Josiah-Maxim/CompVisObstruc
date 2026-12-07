@@ -137,9 +137,17 @@ def run_detection(canvas, content):
         cy = min(max(((y1 + y2) / 2 - off_y) / new_h, 0), 1)
         area_frac = ((x2 - x1) * (y2 - y1)) / (new_w * new_h)
 
+        # Box corners measured on the real photo (0-1), clamped to the photo edges
+        bx1 = min(max((x1 - off_x) / new_w, 0), 1)
+        by1 = min(max((y1 - off_y) / new_h, 0), 1)
+        bx2 = min(max((x2 - off_x) / new_w, 0), 1)
+        by2 = min(max((y2 - off_y) / new_h, 0), 1)
+
         name, about = friendly(r.names[int(box.cls[0])])
         conf = float(box.conf[0])
         objects.append({
+            "box": [round(bx1, 4), round(by1, 4), round(bx2, 4), round(by2, 4)],  # x1,y1,x2,y2 as fractions 0-1
+            "box_px": [round(bx1 * new_w), round(by1 * new_h), round(bx2 * new_w), round(by2 * new_h)],  # same, in pixels of annotated_image
             "name": name,
             "about": about,
             "percent": round(conf * 100),
@@ -204,6 +212,8 @@ def analyze():
             "filename": name,
             "summary": summary,
             "count": len(objects),
+            "image_width": content[2],
+            "image_height": content[3],
             "objects": objects,
             "annotated_image": "data:image/jpeg;base64," + annotated,
         })
